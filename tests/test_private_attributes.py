@@ -9,6 +9,20 @@ from pydantic import BaseModel, ConfigDict, PrivateAttr, PydanticUserError, comp
 from pydantic.fields import ModelPrivateAttr
 
 
+def test_private_attribute_with_falsy_base():
+    class Meta(type(BaseModel)):
+        def __len__(cls):
+            return 0
+
+    class Parent(BaseModel, metaclass=Meta):
+        pass
+
+    class Child(Parent):
+        _value: int = PrivateAttr(default=1)
+
+    assert Child()._value == 1
+
+
 def test_private_attribute():
     default = {'a': {}}
 
